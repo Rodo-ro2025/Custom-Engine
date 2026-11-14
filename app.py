@@ -1922,6 +1922,49 @@ def delete_document(Document):
         document_title=Document
     )
 
+# robots.txt: 검색 로봇에 사이트 접근과 사이트맵 위치 안내
+@app.route('/robots.txt')
+def robots_txt():
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        f"Sitemap: {flask.url_for('sitemap_xml', _external=True)}"
+    ]
+    return flask.Response("\n".join(lines), mimetype="text/plain")
+
+# sitemap.xml: 위키 문서 목록을 XML 형태로 자동 생성
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    conn = get_document_db()
+    try:
+        wiki_titles = conn.execute(
+            "SELECT title FROM documents ORDER BY title"
+        ).fetchall()
+    finally:
+        conn.close()
+
+    lastmod = datetime.datetime.now().strftime("%Y-%m-%d")
+    page_urls = [flask.url_for("index", _external=True)]
+    page_urls.extend(
+        flask.url_for("view", Document=row["title"], _external=True)
+        for row in wiki_titles
+    )
+
+    xml_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    ]
+    for url in page_urls:
+        xml_lines.extend([
+            "  <url>",
+            f"    <loc>{html.escape(url)}</loc>",
+            f"    <lastmod>{lastmod}</lastmod>",
+            "  </url>"
+        ])
+    xml_lines.append("</urlset>")
+
+    return flask.Response("\n".join(xml_lines), mimetype="application/xml")
+
 @app.errorhandler(400)
 @app.errorhandler(403)
 @app.errorhandler(404)
