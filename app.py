@@ -1922,12 +1922,14 @@ def delete_document(Document):
         document_title=Document
     )
 
-# robots.txt: 검색 로봇에 사이트 접근과 사이트맵 위치 안내
+# robots.txt: 검색 로봇에는 문서 보기와 사이트맵만 허용
 @app.route('/robots.txt')
 def robots_txt():
     lines = [
         "User-agent: *",
-        "Allow: /",
+        "Disallow: /",
+        "Allow: /w/",
+        "Allow: /sitemap.xml",
         f"Sitemap: {flask.url_for('sitemap_xml', _external=True)}"
     ]
     return flask.Response("\n".join(lines), mimetype="text/plain")
@@ -1944,11 +1946,10 @@ def sitemap_xml():
         conn.close()
 
     lastmod = datetime.datetime.now().strftime("%Y-%m-%d")
-    page_urls = [flask.url_for("index", _external=True)]
-    page_urls.extend(
+    page_urls = [
         flask.url_for("view", Document=row["title"], _external=True)
         for row in wiki_titles
-    )
+    ]
 
     xml_lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
