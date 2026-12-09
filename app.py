@@ -1928,6 +1928,7 @@ def robots_txt():
     lines = [
         "User-agent: *",
         "Disallow: /",
+        "Allow: /$",
         "Allow: /w/",
         "Allow: /sitemap.xml",
         f"Sitemap: {flask.url_for('sitemap_xml', _external=True)}"
