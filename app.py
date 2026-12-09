@@ -1930,6 +1930,7 @@ def robots_txt():
         "Disallow: /",
         "Allow: /$",
         "Allow: /w/",
+        "Disallow: /w/%EC%82%AC%EC%9A%A9%EC%9E%90:",
         "Allow: /sitemap.xml",
         f"Sitemap: {flask.url_for('sitemap_xml', _external=True)}"
     ]
@@ -1941,7 +1942,9 @@ def sitemap_xml():
     conn = get_document_db()
     try:
         wiki_titles = conn.execute(
-            "SELECT title FROM documents ORDER BY title"
+            "SELECT title FROM documents "
+            "WHERE title NOT LIKE ? ORDER BY title",
+            ("사용자:%",)
         ).fetchall()
     finally:
         conn.close()
